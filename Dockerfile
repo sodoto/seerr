@@ -1,4 +1,8 @@
-FROM dhi.io/node:22-alpine3.24-dev@sha256:31a9f092cdf2d7e2eddebf5d80494341daa7efe344f6f5aebce01a5b19ad9944 AS base
+# Forks without access to Docker Hardened Images can pass a public image,
+# e.g. --build-arg BASE_IMAGE=node:22-alpine.
+ARG BASE_IMAGE=dhi.io/node:22-alpine3.24-dev@sha256:31a9f092cdf2d7e2eddebf5d80494341daa7efe344f6f5aebce01a5b19ad9944
+
+FROM ${BASE_IMAGE} AS base
 ARG SOURCE_DATE_EPOCH
 
 ENV PNPM_HOME="/pnpm"
@@ -25,13 +29,13 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store CYPRESS_INSTALL_BINARY=0 pnpm 
 
 RUN pnpm build
 
-FROM dhi.io/node:22-alpine3.24-dev@sha256:31a9f092cdf2d7e2eddebf5d80494341daa7efe344f6f5aebce01a5b19ad9944
+FROM ${BASE_IMAGE}
 ARG SOURCE_DATE_EPOCH
 ARG COMMIT_TAG
 ENV NODE_ENV=production
 ENV COMMIT_TAG=${COMMIT_TAG}
 
-RUN apk add --no-cache tzdata && chown node:node /app
+RUN apk add --no-cache tzdata && mkdir -p /app && chown node:node /app
 
 USER node:node
 
