@@ -10,7 +10,9 @@ export type AvailableCacheIds =
   | 'github'
   | 'plextv'
   | 'plexwatchlist'
-  | 'tvdb';
+  | 'tvdb'
+  | 'mdblist'
+  | 'stevenlu';
 
 const DEFAULT_TTL = 300;
 
@@ -47,6 +49,12 @@ const PLEX_WATCHLIST_MAX_KEYS = 500;
 // Several keys per show, holding the largest payloads of any tier as the extended
 // series lookup carries every episode.
 const TVDB_MAX_KEYS = 500;
+
+// One key per list item page or list browse page, so a few per Discover slider.
+const MDBLIST_MAX_KEYS = 500;
+
+// A handful of fixed feeds.
+const STEVENLU_MAX_KEYS = 16;
 
 export interface CacheStats {
   hits: number;
@@ -249,6 +257,14 @@ class CacheManager {
     tvdb: new Cache('tvdb', 'The TVDB API', {
       stdTtl: 21600,
       max: TVDB_MAX_KEYS,
+    }),
+    mdblist: new Cache('mdblist', 'MDBList API', {
+      stdTtl: 3600,
+      max: MDBLIST_MAX_KEYS,
+    }),
+    stevenlu: new Cache('stevenlu', 'StevenLu Popular Movies', {
+      stdTtl: 21600,
+      max: STEVENLU_MAX_KEYS,
     }),
   };
 

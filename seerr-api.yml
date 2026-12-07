@@ -40,6 +40,8 @@ tags:
     description: Collection of media to watch later
   - name: blocklist
     description: Blocklisted media from discovery page.
+  - name: lists
+    description: External lists (MDBList and StevenLu) for browsing and Discover sliders.
 servers:
   - url: '{server}/api/v1'
     variables:
@@ -274,6 +276,10 @@ components:
         versionCheck:
           type: boolean
           example: false
+        mdblistApiKey:
+          type: string
+          description: MDBList API key. Empty disables MDBList lists.
+          example: ''
     NetworkSettings:
       type: object
       properties:
@@ -2089,6 +2095,77 @@ components:
         message:
           type: string
           example: A comment
+    ExternalListInfo:
+      type: object
+      properties:
+        id:
+          type: number
+          example: 3087
+        mediaType:
+          type: string
+          enum: [list]
+        source:
+          type: string
+          enum: [mdblist, stevenlu]
+        ref:
+          type: string
+          description: Value a Discover slider stores to show this list.
+          example: garycrawfordgc/latest-tv-shows
+        name:
+          type: string
+          example: Latest TV Shows
+        description:
+          type: string
+        userName:
+          type: string
+        items:
+          type: number
+        movies:
+          type: number
+        shows:
+          type: number
+        likes:
+          type: number
+        posterPaths:
+          type: array
+          items:
+            type: string
+    ExternalListBrowseResponse:
+      type: object
+      properties:
+        page:
+          type: number
+          example: 1
+        totalPages:
+          type: number
+          example: 2
+        totalResults:
+          type: number
+          example: 20
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExternalListInfo'
+    ExternalListItemsResponse:
+      type: object
+      properties:
+        page:
+          type: number
+          example: 1
+        totalPages:
+          type: number
+          example: 5
+        totalResults:
+          type: number
+          example: 100
+        list:
+          $ref: '#/components/schemas/ExternalListInfo'
+        results:
+          type: array
+          items:
+            anyOf:
+              - $ref: '#/components/schemas/MovieResult'
+              - $ref: '#/components/schemas/TvResult'
     DiscoverSlider:
       type: object
       properties:
@@ -6503,6 +6580,130 @@ paths:
                           type: string
                         title:
                           type: string
+  /lists/stevenlu:
+    get:
+      summary: Get StevenLu lists
+      description: Returns the StevenLu popular movie feeds that can be shown or added to Discover.
+      tags:
+        - lists
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: number
+            example: 1
+            default: 1
+      responses:
+        '200':
+          description: StevenLu lists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalListBrowseResponse'
+  /lists/stevenlu/{feed}:
+    get:
+      summary: Get the movies of a StevenLu list
+      description: Returns one page of a StevenLu feed as movie results.
+      tags:
+        - lists
+      parameters:
+        - in: path
+          name: feed
+          required: true
+          schema:
+            type: string
+            enum: [popular, metacritic, rottentomatoes, imdb]
+        - in: query
+          name: page
+          schema:
+            type: number
+            example: 1
+            default: 1
+        - in: query
+          name: language
+          schema:
+            type: string
+            example: en
+      responses:
+        '200':
+          description: List results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalListItemsResponse'
+        '404':
+          description: Unknown StevenLu list
+  /lists/mdblist:
+    get:
+      summary: Get the titles of an MDBList list
+      description: Returns one page of an MDBList list as movie and series results. Requires an MDBList API key in the main settings.
+      tags:
+        - lists
+      parameters:
+        - in: query
+          name: list
+          required: true
+          description: A numeric list ID, username/list-slug, official:slug, or an mdblist.com list URL.
+          schema:
+            type: string
+            example: garycrawfordgc/latest-tv-shows
+        - in: query
+          name: page
+          schema:
+            type: number
+            example: 1
+            default: 1
+        - in: query
+          name: language
+          schema:
+            type: string
+            example: en
+      responses:
+        '200':
+          description: List results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalListItemsResponse'
+        '400':
+          description: Invalid list reference
+        '404':
+          description: List not found
+        '503':
+          description: MDBList is not configured
+  /lists/mdblist/browse/{section}:
+    get:
+      summary: Browse MDBList lists
+      description: Returns popular, curated, official or searched MDBList lists. Requires an MDBList API key in the main settings.
+      tags:
+        - lists
+      parameters:
+        - in: path
+          name: section
+          required: true
+          schema:
+            type: string
+            enum: [top, curated, official, search]
+        - in: query
+          name: page
+          schema:
+            type: number
+            example: 1
+            default: 1
+        - in: query
+          name: query
+          description: Search text, used by the search section.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalListBrowseResponse'
+        '503':
+          description: MDBList is not configured
   /request:
     get:
       summary: Get all requests

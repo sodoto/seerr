@@ -30,6 +30,8 @@ interface MediaSliderProps {
   sliderKey: string;
   hideWhenEmpty?: boolean;
   extraParams?: string;
+  // Shown after the title, e.g. to mark where the slider's titles come from.
+  titleBadge?: React.ReactNode;
   onNewTitles?: (titleCount: number) => void;
 }
 
@@ -41,6 +43,7 @@ const MediaSlider = ({
   sliderKey,
   hideWhenEmpty = false,
   onNewTitles,
+  titleBadge,
 }: MediaSliderProps) => {
   const settings = useSettings();
   const { hasPermission } = useUser();
@@ -191,11 +194,21 @@ const MediaSlider = ({
         {linkUrl ? (
           <Link href={linkUrl} className="slider-title min-w-0 pr-16">
             <span className="truncate">{title}</span>
+            {titleBadge && (
+              <span className="ml-3 flex flex-shrink-0 items-center">
+                {titleBadge}
+              </span>
+            )}
             <ArrowRightCircleIcon />
           </Link>
         ) : (
           <div className="slider-title">
             <span>{title}</span>
+            {titleBadge && (
+              <span className="ml-3 flex flex-shrink-0 items-center">
+                {titleBadge}
+              </span>
+            )}
           </div>
         )}
       </div>

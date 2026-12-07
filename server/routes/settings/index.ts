@@ -62,7 +62,7 @@ const filteredMainSettings = (
   main: MainSettings
 ): Partial<MainSettings> => {
   if (!user?.hasPermission(Permission.ADMIN)) {
-    return omit(main, 'apiKey');
+    return omit(main, ['apiKey', 'mdblistApiKey']);
   }
 
   return main;

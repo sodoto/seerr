@@ -77,6 +77,9 @@ const messages = defineMessages('components.Settings.SettingsMain', {
   youtubeUrl: 'YouTube URL',
   youtubeUrlTip:
     'Base URL for YouTube videos if a self-hosted YouTube instance is used.',
+  mdblistApiKey: 'MDBList API Key',
+  mdblistApiKeyTip:
+    'Enables MDBList lists in Browse Lists and Discover sliders. Get a free key at <MdblistLink>mdblist.com/preferences</MdblistLink>.',
   versionCheck: 'Version Check',
   versionCheckTip: 'Automatically check for new versions on GitHub.',
   validationUrl: 'You must provide a valid URL',
@@ -183,6 +186,7 @@ const SettingsMain = () => {
             cacheImages: data?.cacheImages,
             youtubeUrl: data?.youtubeUrl,
             versionCheck: data?.versionCheck,
+            mdblistApiKey: data?.mdblistApiKey ?? '',
           }}
           enableReinitialize
           validationSchema={MainSettingsSchema}
@@ -207,6 +211,7 @@ const SettingsMain = () => {
                 cacheImages: values.cacheImages,
                 youtubeUrl: values.youtubeUrl,
                 versionCheck: values?.versionCheck,
+                mdblistApiKey: values.mdblistApiKey?.trim() ?? '',
               });
               mutate('/api/v1/settings/public');
               mutate('/api/v1/status?checkUpdateAvailable=false');
@@ -627,6 +632,36 @@ const SettingsMain = () => {
                       typeof errors.youtubeUrl === 'string' && (
                         <div className="error">{errors.youtubeUrl}</div>
                       )}
+                  </div>
+                </div>
+                <div className="form-row">
+                  <label htmlFor="mdblistApiKey" className="text-label">
+                    {intl.formatMessage(messages.mdblistApiKey)}
+                    <span className="label-tip">
+                      {intl.formatMessage(messages.mdblistApiKeyTip, {
+                        MdblistLink: (msg: React.ReactNode) => (
+                          <a
+                            href="https://mdblist.com/preferences/#api"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-white transition duration-300 hover:underline"
+                          >
+                            {msg}
+                          </a>
+                        ),
+                      })}
+                    </span>
+                  </label>
+                  <div className="form-input-area">
+                    <div className="form-input-field">
+                      <SensitiveInput
+                        as="field"
+                        type="text"
+                        id="mdblistApiKey"
+                        name="mdblistApiKey"
+                        autoComplete="off"
+                      />
+                    </div>
                   </div>
                 </div>
                 <div className="form-row">

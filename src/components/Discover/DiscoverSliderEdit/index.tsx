@@ -169,6 +169,10 @@ const DiscoverSliderEdit = ({
         return intl.formatMessage(sliderTitles.tmdbmoviestreamingservices);
       case DiscoverSliderType.TMDB_TV_STREAMING_SERVICES:
         return intl.formatMessage(sliderTitles.tmdbtvstreamingservices);
+      case DiscoverSliderType.MDBLIST_LIST:
+        return intl.formatMessage(sliderTitles.mdblistlist);
+      case DiscoverSliderType.STEVENLU_LIST:
+        return intl.formatMessage(sliderTitles.stevenlulist);
       default:
         return 'Unknown Slider';
     }

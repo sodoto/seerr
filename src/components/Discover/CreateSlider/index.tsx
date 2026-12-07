@@ -4,6 +4,7 @@ import { sliderTitles } from '@app/components/Discover/constants';
 import MediaSlider from '@app/components/MediaSlider';
 import { WatchProviderSelector } from '@app/components/Selector';
 import { encodeURIExtraParams } from '@app/hooks/useDiscover';
+import useSettings from '@app/hooks/useSettings';
 import useToasts from '@app/hooks/useToasts';
 import defineMessages from '@app/utils/defineMessages';
 import type {
@@ -12,11 +13,13 @@ import type {
   TmdbKeywordSearchResponse,
 } from '@server/api/themoviedb/interfaces';
 import { DiscoverSliderType } from '@server/constants/discover';
+import { STEVENLU_FEEDS } from '@server/constants/externalLists';
 import type DiscoverSlider from '@server/entity/DiscoverSlider';
 import type { GenreSliderItem } from '@server/interfaces/api/discoverInterfaces';
 import type { Keyword, ProductionCompany } from '@server/models/common';
 import axios from 'axios';
 import { Field, Form, Formik } from 'formik';
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import AsyncSelect from 'react-select/async';
@@ -44,6 +47,10 @@ const messages = defineMessages('components.Discover.CreateSlider', {
   searchStudios: 'Search studios…',
   starttyping: 'Starting typing to search.',
   nooptions: 'No results.',
+  providemdblist:
+    'MDBList list ID, username/list-name, or mdblist.com list URL',
+  choosestevenlu: 'Choose a StevenLu list…',
+  browselists: 'Find popular lists to add in <Link>Browse Lists</Link>.',
 });
 
 type CreateSliderProps = {
@@ -62,6 +69,7 @@ type CreateOption = {
 
 const CreateSlider = ({ onCreate, slider }: CreateSliderProps) => {
   const intl = useIntl();
+  const settings = useSettings();
   const { addToast } = useToasts();
   const [resultCount, setResultCount] = useState(0);
   const [defaultDataValue, setDefaultDataValue] = useState<
@@ -295,6 +303,27 @@ const CreateSlider = ({ onCreate, slider }: CreateSliderProps) => {
       params: 'watchRegion=$regionValue&watchProviders=$providersValue',
       titlePlaceholderText: intl.formatMessage(messages.slidernameplaceholder),
     },
+    ...(settings.currentSettings.mdblistEnabled ||
+    slider?.type === DiscoverSliderType.MDBLIST_LIST
+      ? [
+          {
+            type: DiscoverSliderType.MDBLIST_LIST,
+            title: intl.formatMessage(sliderTitles.mdblistlist),
+            dataUrl: '/api/v1/lists/mdblist',
+            params: 'list=$value',
+            titlePlaceholderText: intl.formatMessage(
+              messages.slidernameplaceholder
+            ),
+            dataPlaceholderText: intl.formatMessage(messages.providemdblist),
+          },
+        ]
+      : []),
+    {
+      type: DiscoverSliderType.STEVENLU_LIST,
+      title: intl.formatMessage(sliderTitles.stevenlulist),
+      dataUrl: '/api/v1/lists/stevenlu/$value',
+      titlePlaceholderText: intl.formatMessage(messages.slidernameplaceholder),
+    },
   ];
 
   return (
@@ -470,6 +499,20 @@ const CreateSlider = ({ onCreate, slider }: CreateSliderProps) => {
               />
             );
             break;
+          case DiscoverSliderType.STEVENLU_LIST:
+            dataInput = (
+              <Field as="select" id="data" name="data">
+                <option value="">
+                  {intl.formatMessage(messages.choosestevenlu)}
+                </option>
+                {Object.entries(STEVENLU_FEEDS).map(([feedId, feed]) => (
+                  <option value={feedId} key={`stevenlu-${feedId}`}>
+                    {feed.name}
+                  </option>
+                ))}
+              </Field>
+            );
+            break;
           default:
             dataInput = (
               <Field
@@ -508,6 +551,21 @@ const CreateSlider = ({ onCreate, slider }: CreateSliderProps) => {
                 typeof errors.data === 'string' && (
                   <div className="error">{errors.data}</div>
                 )}
+              {(activeOption?.type === DiscoverSliderType.MDBLIST_LIST ||
+                activeOption?.type === DiscoverSliderType.STEVENLU_LIST) && (
+                <div className="text-sm text-gray-400">
+                  {intl.formatMessage(messages.browselists, {
+                    Link: (msg: React.ReactNode) => (
+                      <Link
+                        href="/discover/lists"
+                        className="text-indigo-400 hover:underline"
+                      >
+                        {msg}
+                      </Link>
+                    ),
+                  })}
+                </div>
+              )}
               <div className="flex-1" />
               {resultCount === 0 ? (
                 <Tooltip content={intl.formatMessage(messages.needresults)}>
